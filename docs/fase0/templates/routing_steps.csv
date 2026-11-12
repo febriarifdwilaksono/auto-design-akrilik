@@ -1,0 +1,5 @@
+internal_sku,routing_version,step_no,operation,station,machine_type,predecessor_steps,qc_required,standard_min,notes
+CONTOH-GANCI-01,1,1,cutting,cutting,laser_co2,,false,1,BARIS CONTOH - pola potong-dulu
+CONTOH-GANCI-01,1,2,uv_print,uv,uv_flatbed,1,false,1,pakai jig
+CONTOH-GANCI-01,1,3,assembly,assembly,manual,2,false,0.5,pasang ring
+CONTOH-GANCI-01,1,4,qc,qc,manual,3,true,0.3,cek teks vs file terkunci

@@ -1,0 +1,24 @@
+# Only code, installer and templates go to GitHub. Never secrets, orders, results or customer images.
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+dist/
+models/
+samples/
+orders/
+ORDER_GANCI*/
+HASIL_GANCI*/
+ORDER_TUDING/
+HASIL_TUDING/
+TEMPLATE_TUDING/_cadangan/
+Backup_of_*
+*.lnk
+~$*
+.claude/
+docs/fase0/sampel/*.xlsx
+/CONTOH_ORDER_TUDING.xlsx

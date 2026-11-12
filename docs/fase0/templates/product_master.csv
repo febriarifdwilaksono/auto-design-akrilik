@@ -1,0 +1,2 @@
+internal_sku,product_family,model_name,fulfillment_type,dimension_mm,thickness_mm,color,material_grade,personalization_fields,max_chars,design_template_id,jig_id,labor_standard_min,machine_standard_min,waste_factor,notes
+CONTOH-GANCI-01,ganci,Ganci nama bulat,HYBRID,50x50,3,bening,cast,nama,12,TPL-GANCI-01,JIG-A,2,1,0.10,BARIS CONTOH - hapus
