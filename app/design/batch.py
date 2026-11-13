@@ -6,7 +6,7 @@ all approved and not yet combined, packs all keychains together (pieces of one o
 next to each other, labelled ORDER-NN in the INFO layer), and writes combined sheets to
 HASIL_GANCI/_LEMBAR_GABUNGAN/<date_time>/.
 
-Orders that still have items waiting for a manual check are skipped (listed in the report).
+Orders with items flagged for a check are included; the flags are listed in the report.
 """
 from __future__ import annotations
 
@@ -29,9 +29,8 @@ def collect(done_root: Path, include_combined: bool = False):
         if not f.exists():
             continue
         data = json.loads(f.read_text(encoding="utf-8"))
-        if data.get("pending"):
+        if data.get("pending"):  # items needing a look are already included; only report them
             waiting.append((data["order"], data["pending"]))
-            continue
         if (out / MARKER).exists() and not include_combined:
             continue
         items = [item_from_dict(d, out) for d in data["items"]]
@@ -47,7 +46,7 @@ def combine(done_root: Path, sheet: SheetSpec | None = None, use_corel: bool = T
     ready, waiting = collect(done_root, include_combined)
     lines = [f"Gabung Lembar Produksi - {datetime.now():%d-%m-%Y %H:%M}", ""]
     if waiting:
-        lines.append("Dilewati (masih ada item MENUNGGU CEK, buka menu G4):")
+        lines.append("Ikut digabung, tapi ada item PERLU CEK (ditandai CEK):")
         lines += [f"  - {o}: {n} item" for o, n in waiting]
         lines.append("")
     if not ready:

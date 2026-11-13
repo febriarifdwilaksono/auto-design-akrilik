@@ -235,12 +235,13 @@ def run_order(folder: Path, order_id: str | None = None, spec: GanciSpec | None 
     out.mkdir(parents=True, exist_ok=True)
     (out / "qa_state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    # Only approved items go into the production file. Items that still need a check are kept out,
-    # so a wrong cut-out can never be produced by accident; they get a separate preview instead.
-    ready = [d.item for d in decisions if d.item is not None and not d.needs_human]
+    # Owner's rule: EVERY item goes into the one production CDR. Items that need a look are only
+    # reported to the design team (PERLU_CEK.txt + pop-up) and marked "CEK" on the info layer.
+    ready = [d.item for d in decisions if d.item is not None]
     pending = [d.item for d in decisions if d.item is not None and d.needs_human]
-    for it in ready + pending:
-        it.label = f"{order_id}-{it.index:02d}"
+    pend_ix = {it.index for it in pending}
+    for it in ready:
+        it.label = f"{order_id}-{it.index:02d}" + (" CEK" if it.index in pend_ix else "")
     # Saved so several orders can later be combined onto full sheets (menu "Gabung Lembar").
     out.mkdir(parents=True, exist_ok=True)
     (out / "items.json").write_text(json.dumps({
@@ -270,14 +271,13 @@ def run_order(folder: Path, order_id: str | None = None, spec: GanciSpec | None 
             except Exception as e:
                 lines.append(f"   CorelDRAW GAGAL: {e}")
     if pending:
-        for n, placements in enumerate(pack(pending, sheet), 1):
-            proof_png(placements, sheet, out / f"{order_id}_MENUNGGU_CEK_{n}_proof.png")
-        lines.append(f"{len(pending)} item MENUNGGU CEK: belum dimasukkan ke CDR. Setujui di menu 'G4. GANCI - Cek Manual',"
-                     f" lalu CDR dibuat ulang otomatis berisi semua item.")
+        lines.append(f"{len(pending)} item PERLU CEK (sudah ikut di CDR, ditandai 'CEK'): cek di CorelDRAW atau menu "
+                     f"'G4. GANCI - Cek Manual'.")
     need = sum(d.needs_human for d in decisions)
     summary = f"\nRingkasan: {len(decisions) - need} ganci siap, {need} ganci perlu dicek desainer."
     lines.append(summary)
     (out / "report.txt").write_text("\n".join(lines), encoding="utf-8")
+    finalize(folder, order_id, decisions)
     if log_root:
         _log_qa(log_root, order_id, decisions)
     from . import enhance
@@ -287,6 +287,52 @@ def run_order(folder: Path, order_id: str | None = None, spec: GanciSpec | None 
     gc.collect()
     print("\n".join(lines))
     return out
+
+
+def finalize(folder: Path, order_id: str, decisions=None):
+    """Visible result = ONE folder with ONE CorelDRAW file (+ PERLU_CEK.txt when needed).
+    Originals and working files stay (hidden) because the manual check page re-processes from them."""
+    import ctypes
+    out = folder / "_output"
+    for old in folder.glob("*.cdr"):
+        try:
+            old.unlink()
+        except OSError:
+            pass
+    sheets = sorted(out.glob(f"{order_id}_lembar*.cdr"))
+    for n, c in enumerate(sheets, 1):
+        shutil.copy2(c, folder / (f"{order_id}.cdr" if n == 1 else f"{order_id}_lembar{n}.cdr"))
+    note = folder / "PERLU_CEK.txt"
+    if decisions is not None:
+        bad = [d for d in decisions if d.item is None or d.needs_human]
+        if bad:
+            txt = [f"ORDER {order_id}: {len(bad)} ganci perlu dicek desainer (SUDAH ikut di {order_id}.cdr,",
+                   "ditandai 'CEK' di layer info). Perbaiki langsung di CorelDRAW, atau pakai menu G4 lalu Terapkan.", ""]
+            for d in bad:
+                txt.append(f"{d.index:02d} {d.image.relative_to(folder).as_posix()}"
+                           + (" - GAGAL: " + str(d.error) if d.item is None else ""))
+                txt += [f"    alasan: {f}" for f in d.flags]
+            note.write_text("\n".join(txt), encoding="utf-8")
+        elif note.exists():
+            note.unlink()
+    for p in folder.iterdir():  # hide everything except the result files
+        if p.is_dir() or p.suffix.lower() not in (".cdr", ".txt"):
+            try:
+                ctypes.windll.kernel32.SetFileAttributesW(str(p), 0x02)
+            except Exception:
+                pass
+
+
+def _notify(order_id: str, folder: Path):
+    """Non-blocking pop-up for the design team when something needs a look."""
+    note = folder / "PERLU_CEK.txt"
+    if not note.exists():
+        return
+    import ctypes
+    import threading
+    msg = note.read_text(encoding="utf-8")[:1500]
+    threading.Thread(target=lambda: ctypes.windll.user32.MessageBoxW(
+        0, msg, f"GANCI {order_id}: PERLU CEK", 0x40 | 0x40000), daemon=True).start()
 
 
 def watch(inbox: Path, interval: int = 30, done: Path | None = None, name: str = "Agen Desain"):
@@ -320,6 +366,8 @@ def watch(inbox: Path, interval: int = 30, done: Path | None = None, name: str =
                 if target.exists():
                     target = done / f"{folder.name}_{datetime.now():%Y%m%d_%H%M%S}"
                 shutil.move(str(folder), str(target))
+                finalize(target, folder.name)
+                _notify(folder.name, target)
             except Exception as e:
                 print(f"[{folder.name}] gagal: {e}")
         time.sleep(interval)

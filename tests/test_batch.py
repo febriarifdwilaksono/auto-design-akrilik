@@ -52,7 +52,7 @@ def test_combine_puts_many_orders_on_fewer_sheets(tmp_path):
     assert combine(tmp_path, sheet, use_corel=False) is None  # nothing new to combine
 
 
-def test_orders_waiting_for_check_are_skipped(tmp_path):
+def test_flagged_items_are_still_produced_and_reported(tmp_path):
     f = tmp_path / "FOTO"
     f.mkdir()
     rng = np.random.default_rng(1)
@@ -62,7 +62,10 @@ def test_orders_waiting_for_check_are_skipped(tmp_path):
     out = run_order(f, "FOTO", spec=FAST, use_corel=False)  # photo background -> waits for check
     import json
     assert json.loads((out / "items.json").read_text(encoding="utf-8"))["pending"] == 1
-    assert combine(tmp_path, SheetSpec(), use_corel=False) is None
+    data = json.loads((out / "items.json").read_text(encoding="utf-8"))
+    assert len(data["items"]) == 1 and data["items"][0]["label"].endswith("CEK")  # in the CDR, marked
+    assert (f / "PERLU_CEK.txt").exists()                                          # design team notified
+    assert combine(tmp_path, SheetSpec(), use_corel=False) is not None
 
 
 def test_pack_keeps_order_groups_together(tmp_path):
