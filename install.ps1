@@ -87,3 +87,5 @@ Write-Host "=== Selesai ===" -ForegroundColor Green
 Write-Host "Buka folder ini dan pakai menu bernomor:"
 Write-Host "  GANCI: G1 nyalakan, G2 taruh order, G3 hasil  |  TUDING: T1 nyalakan, T2 taruh order, T3 hasil"
 Write-Host "Baca BACA_DULU.txt untuk penjelasan singkat."
+Write-Host "Menu utama: ikon 'Auto design Akrilik' di Desktop." -ForegroundColor Green
+Start-Process "$Root\start_menu.bat" -WindowStyle Hidden

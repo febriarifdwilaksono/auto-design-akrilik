@@ -1,21 +1,41 @@
 # Auto design Akrilik
 
-Agen desain lokal untuk usaha akrilik: **GANCI** (gantungan kunci: HD, hapus background, garis potong, file CorelDRAW) dan **TUDING** (tuding nama dari template CorelDRAW). 100% lokal, tanpa API berbayar.
+Agen desain lokal untuk usaha akrilik, tanpa API berbayar:
+- **GANCI**: foto jadi HD, background dihapus, garis potong dan lubang otomatis, hasil **1 file CorelDRAW per invoice**.
+- **TUDING**: nama otomatis dari template CorelDRAW (RMUV10, RMUV19), label `0004 3mm`, dan semua order jadi 1 file gabungan.
 
-## Instal di komputer lain (Windows 10/11)
+## Instal (3 langkah)
 
-1. Login GitHub di browser, buka repo ini, klik **Code → Download ZIP**.
-2. Ekstrak ZIP ke folder mana saja, misalnya `D:\Auto design Akrilik`.
-3. Klik dua kali **`install.bat`**. Selesai.
+1. Buka **[Releases → versi terbaru](../../releases/latest)**, lalu download **`Auto_design_Akrilik.zip`** (harus login GitHub sebagai kolaborator).
+2. Klik kanan ZIP → **Extract All** ke misalnya `D:\`. Hasilnya folder `D:\Auto design Akrilik`.
+3. Buka folder itu, lalu klik dua kali **`install.bat`**. Tunggu sampai selesai (pertama kali sekitar 10–30 menit, karena mengunduh sekitar 2 GB model).
 
-Installer otomatis memasang Python (kalau belum ada), semua pustaka, model HD dan model hapus background (±2 GB unduhan, sekali saja), lalu membuat menu bernomor (G1–G5, T1–T7) di folder itu.
+Setelah selesai, menu utama terbuka sendiri, dan ikon **Auto design Akrilik** muncul di Desktop.
 
-Syarat: koneksi internet saat instal, dan **CorelDRAW** terpasang untuk membuat file .cdr.
+Syarat: Windows 10/11, internet saat instal, dan **CorelDRAW** terpasang.
+
+## Pakai sehari-hari
+
+Buka ikon **Auto design Akrilik** di Desktop:
+
+| | GANCI | TUDING |
+|---|---|---|
+| 1 | **Nyalakan Agen** (status hijau = menyala) | **Nyalakan Agen** |
+| 2 | **Taruh Order**: buat folder invoice, di dalamnya subfolder ukuran (`4x4`, `6x6`), lalu seret fotonya | **Taruh Order**: file `.txt` (Template Copas) atau Excel |
+| 3 | **Lihat Hasil**: `INV-xxxx.cdr`. Kalau ada `PERLU_CEK.txt`, cek ganci yang ditandai CEK | **Lihat Hasil**: CDR per invoice + gabungan di `_SEMUA_ORDER` |
+
+Contoh order ganci:
+```
+ORDER_GANCI\
+   INV-3865\
+      4x4\   foto1.jpg  foto2.jpg
+      6x6\   foto3.jpg
+```
 
 ## Update
 
-Download ZIP terbaru, ekstrak menimpa folder lama, lalu klik `install.bat` lagi. Order, hasil, dan template yang sudah ada tidak terhapus.
+Klik **Cek Update** di menu, lalu download ZIP terbaru dan ekstrak **menimpa** folder lama. Setelah itu klik **Instal / Perbaiki**. Order, hasil, dan template tidak terhapus.
 
-## Cara pakai
+## Menambah kolaborator
 
-Baca `BACA_DULU.txt` setelah instal.
+Pemilik repo: **Settings → Collaborators → Add people**, lalu masukkan username GitHub orangnya.

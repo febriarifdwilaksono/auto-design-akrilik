@@ -56,13 +56,17 @@ cd /d "%~dp0"
 "@ | Set-Content "$Root\start_order_tuding_baru.bat" -Encoding ascii
 
 # 3. Menu
-Get-ChildItem $Root -Filter *.lnk | Where-Object { $_.Name -match '^(Agen Desain Akrilik|Inbox Order Desain|Simulator CS Akrilik|\d\. .+|[GTZ]\d\. .+)\.lnk$' } | Remove-Item -Force
+Get-ChildItem $Root -Filter *.lnk | Where-Object { $_.Name -match '^(Agen Desain Akrilik|Inbox Order Desain|Simulator CS Akrilik|\d\. .+|[GTZ]\d\. .+|A\. .+)\.lnk$' } | Remove-Item -Force
 $ws = New-Object -ComObject WScript.Shell
 function Menu($file, $target, $arguments, $icon) {
     $s = $ws.CreateShortcut("$Root\$file.lnk")
     $s.TargetPath = $target; $s.Arguments = $arguments; $s.WorkingDirectory = $Root; $s.IconLocation = $icon
     $s.Save()
 }
+Menu "A. BUKA MENU - Auto design Akrilik" "$Root\start_menu.bat" "" "shell32.dll,43"
+# Desktop shortcut: one click from anywhere
+$d = $ws.CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath("Desktop"), "Auto design Akrilik.lnk"))
+$d.TargetPath = "$Root\start_menu.bat"; $d.WorkingDirectory = $Root; $d.IconLocation = "shell32.dll,43"; $d.WindowStyle = 7; $d.Save()
 Menu "G1. GANCI - Nyalakan Agen" "$Root\start_design_agent.bat" "" "shell32.dll,238"
 Menu "G2. GANCI - Taruh Order" "explorer.exe" "`"$Root\ORDER_GANCI`"" "shell32.dll,45"
 Menu "G3. GANCI - Lihat Hasil" "explorer.exe" "`"$Root\HASIL_GANCI`"" "shell32.dll,4"
@@ -91,7 +95,7 @@ if ($Autostart -or (Test-Path $g)) {
 $hide = @(".venv", ".pytest_cache", "app", "tests", "models", "dist", "samples", ".env", ".env.example", ".env.txt",
           ".gitignore", "CLAUDE.md", "AGENTS.md", "INSTALL.md", "requirements.txt", "make_package.ps1", "install.ps1",
           "install.bat", "tambah_agen.ps1", "tambah_agen.bat", "start_design_agent.bat", "start_tuding_agent.bat",
-          "start_cek_manual.bat", "start_gabung.bat", "start_order_tuding_baru.bat", "_rapikan.ps1", "docs")
+          "start_cek_manual.bat", "start_gabung.bat", "start_order_tuding_baru.bat", "_rapikan.ps1", "docs", "start_menu.bat", "README.md", "start_keuangan.bat", "start_potongan.bat", "start_shopee.bat")
 Get-ChildItem $Root -Filter "start_agen_*.bat" | ForEach-Object { $hide += $_.Name }
 foreach ($h in $hide) {
     $p = Join-Path $Root $h
