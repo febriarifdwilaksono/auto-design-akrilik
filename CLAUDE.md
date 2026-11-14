@@ -4,7 +4,7 @@
 
 Sistem AI untuk mengelola usaha akrilik yang berjualan **hanya** di Shopee, Tokopedia, dan TikTok Shop, dengan produksi in-house: cutting, UV, tekuk, lem, QC, packing, dan serah ke kurir.
 
-**Status:** Agen Design berjalan 100% lokal: `app/design/ganci` dan `app/design/tuding`. Agen Keuangan (`app/finance`) masih dikembangkan terpisah dan belum masuk aplikasi/menu/paket. Folder kerja design didefinisikan di `app/paths.py` (`DESIGN\GANCI`, `DESIGN\TUDING`); launcher & installer di `scripts/`. Agen CS dihapus (Chat API Shopee tidak tersedia/whitelist; balasan chatbot dilarang Shopee).
+**Status:** Agen Design berjalan 100% lokal: `app/design/ganci` dan `app/design/tuding`. Agen Keuangan dipindah ke repo terpisah `D:\Ai Agent\Keuangan Akrilik`; jangan dicampur ke repo ini. Folder kerja design didefinisikan di `app/paths.py` (`DESIGN\GANCI`, `DESIGN\TUDING`); launcher & installer di `scripts/`. Agen CS dihapus (Chat API Shopee tidak tersedia/whitelist; balasan chatbot dilarang Shopee).
 
 ## Sumber kebenaran
 
