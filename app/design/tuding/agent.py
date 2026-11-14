@@ -1,14 +1,14 @@
 """Agen Tuding: separate from the keychain agent. 100% local (CorelDRAW templates).
 
-Inbox ORDER_TUDING accepts, per order, either:
-  - a text file  ORDER_TUDING\\INV-123.txt            (order id = file name), or
-  - a folder     ORDER_TUDING\\INV-123\\tuding.txt
-Results go to HASIL_TUDING\\<order>\\ : <order>_TUDING.cdr, proof PNG(s), report.txt,
+Inbox DESIGN\\TUDING\\ORDER accepts, per order, either:
+  - a text file  ORDER\\INV-123.txt            (order id = file name), or
+  - a folder     ORDER\\INV-123\\tuding.txt
+Results go to DESIGN\\TUDING\\HASIL\\<order>\\ : <order>_TUDING.cdr, proof PNG(s), report.txt,
 plus a copy of the order list.
 
 Usage:
-  .venv\\Scripts\\python.exe -m app.design.tuding_agent --watch ORDER_TUDING --done HASIL_TUDING
-  .venv\\Scripts\\python.exe -m app.design.tuding_agent FILE_OR_FOLDER
+  .venv\\Scripts\\python.exe -m app.design.tuding.agent --watch DESIGN\\TUDING\\ORDER --done DESIGN\\TUDING\\HASIL
+  .venv\\Scripts\\python.exe -m app.design.tuding.agent FILE_OR_FOLDER
 """
 from __future__ import annotations
 
@@ -19,9 +19,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from .tuding import TudingOrder, build, combine, parse_order
-from .tuding_table import is_table_file, parse_table
-from .tuding_text import is_block_text, parse_block_text
+from app.paths import TUDING_HASIL
+
+from .core import TudingOrder, build, combine, parse_order
+from .table import is_table_file, parse_table
+from .text import is_block_text, parse_block_text
 
 TABLE_EXT = (".xlsx", ".csv", ".txt")
 
@@ -155,7 +157,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("path", type=Path, nargs="?")
     ap.add_argument("--watch", type=Path)
-    ap.add_argument("--done", type=Path, default=Path("HASIL_TUDING"))
+    ap.add_argument("--done", type=Path, default=TUDING_HASIL)
     a = ap.parse_args()
     if a.watch:
         watch(a.watch, a.done)
@@ -166,7 +168,7 @@ def main():
         oid = a.path.name if a.path.is_dir() else a.path.stem
         run_tuding(f, a.done / oid, oid)
     else:
-        ap.error("beri FILE/FOLDER order atau --watch ORDER_TUDING")
+        ap.error("beri FILE/FOLDER order atau --watch DESIGN\\TUDING\\ORDER")
 
 
 if __name__ == "__main__":

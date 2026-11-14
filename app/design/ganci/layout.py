@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import SheetSpec
-from .ganci import GanciItem
+from .item import GanciItem
 
 CUT_COLOR = "#FF0000"   # hairline red = cut, common laser convention
 CUT_WIDTH = 0.01

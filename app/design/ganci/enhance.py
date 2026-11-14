@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-MODELS = Path(__file__).resolve().parents[2] / "models"
+MODELS = Path(__file__).resolve().parents[3] / "models"
 
 
 @lru_cache(maxsize=3)

@@ -1,28 +1,25 @@
-# Instal Agen AI Akrilik di Komputer Windows
+# Instal Auto design Akrilik di Komputer Windows
 
 Berlaku untuk laptop ini maupun komputer lain (Windows 10/11).
 
-## Isi agen
-- **Agen Desain** (siap pakai): memantau folder `ORDER_MASUK`, memproses gambar ganci (HD, hapus background, review Claude, garis potong), lalu membuat file CorelDRAW.
+## Isi
+- **Agen Design**
+  - **Ganci**: memantau `DESIGN\GANCI\ORDER`, memproses gambar (HD, hapus background, garis potong, lubang ring), lalu membuat file CorelDRAW di `DESIGN\GANCI\HASIL`.
+  - **Tuding**: memantau `DESIGN\TUDING\ORDER` (Excel/teks), mengisi template di `DESIGN\TUDING\TEMPLATE`, hasil di `DESIGN\TUDING\HASIL`.
+- **Agen Keuangan**: rekap laba dari export marketplace; data di `KEUANGAN\DATA`, hasil di `KEUANGAN\HASIL`.
 
 ## Cara instal
-1. Salin file `MarketplaceAgent_installer.zip` ke komputer tujuan, ekstrak ke folder tetap, misalnya `C:\AgenAkrilik`.
-2. Klik dua kali **`install.bat`**. Installer akan:
+1. Ekstrak `Auto_design_Akrilik.zip` ke folder tetap, misalnya `D:\Auto design Akrilik`.
+2. Klik dua kali **`install.bat`** (menjalankan `scripts\install.ps1`). Installer akan:
    - memasang Python 3.12 bila belum ada (lewat winget),
    - memasang semua pustaka dan mengunduh model (±2 GB, butuh internet),
-   - membuat shortcut di folder instalasi dan menawarkan jalan otomatis saat login.
-3. Selesai. Buka folder instalasi dan pakai menu bernomor (`1. Nyalakan Agen Desain`, dst.).
-
-## Pemakaian
-- Taruh satu folder per order (isi: semua gambar pembeli) ke **`ORDER_MASUK`** (menu `2. Taruh Order di Sini`).
-- Dalam ±1 menit agen memproses; folder pindah ke `HASIL_ORDER\<order>`.
-- Buka `orders\done\<order>\_output\report.txt` → cek item bertanda **PERLU CEK DESAINER**.
-- File produksi: `<order>_lembar1.cdr` (layer CETAK / POTONG / INFO).
+   - menyusun folder `DESIGN\` dan `KEUANGAN\`, membuat shortcut **BUKA MENU** dan ikon Desktop, dan menawarkan jalan otomatis saat login.
+3. Selesai. Pakai menu (ikon **Auto design Akrilik** di Desktop).
 
 ## Syarat
-- RAM minimal 16 GB (proses foto orang memakai sampai ±9 GB sesaat). Laptop ini 28 GB.
+- RAM minimal 16 GB (proses foto orang memakai sampai ±9 GB sesaat).
 - Ruang disk ±5 GB (model AI + PyTorch).
-- CorelDRAW (versi dengan dukungan otomasi; teruji v26/2025) agar file `.cdr` dibuat. Tanpa CorelDRAW tetap dihasilkan SVG cetak/potong.
+- CorelDRAW (teruji v26) agar file `.cdr` dibuat. Tanpa CorelDRAW tetap dihasilkan SVG cetak/potong.
 
 ## Update
-Ekstrak versi baru di atas folder lama, lalu jalankan `install.bat` lagi (`.env`, `ORDER_MASUK`, dan `HASIL_ORDER` tidak disentuh).
+Matikan agen, ekstrak versi baru di atas folder lama, lalu jalankan `install.bat` lagi. Order, hasil, template, dan data keuangan tidak terhapus; folder dari versi lama dipindah otomatis.

@@ -1,4 +1,4 @@
-from app.design.tuding_text import TEMPLATE_TEXT, is_block_text, parse_block_text
+from app.design.tuding.text import TEMPLATE_TEXT, is_block_text, parse_block_text
 
 
 def test_template_text_parses_cleanly(tmp_path):

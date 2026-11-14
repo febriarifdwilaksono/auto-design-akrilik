@@ -11,11 +11,22 @@ dist/
 models/
 samples/
 orders/
+# working folders (orders, results, finance data stay on this computer)
+DESIGN/GANCI/ORDER/
+DESIGN/GANCI/HASIL/
+DESIGN/GANCI/AGEN_LAIN/
+DESIGN/TUDING/ORDER/
+DESIGN/TUDING/HASIL/
+DESIGN/TUDING/TEMPLATE/_cadangan/
+KEUANGAN/
+scripts/agen_ganci_*.bat
+# folder names from older versions
 ORDER_GANCI*/
 HASIL_GANCI*/
 ORDER_TUDING/
 HASIL_TUDING/
 TEMPLATE_TUDING/_cadangan/
+AGEN_LAIN/
 Backup_of_*
 *.lnk
 ~$*

@@ -3,9 +3,9 @@ import json
 import cv2
 import numpy as np
 
-from app.design.agent import decide, run_order
-from app.design.config import GanciSpec
-from app.design.qa import choose
+from app.design.ganci.agent import decide, run_order
+from app.design.ganci.config import GanciSpec
+from app.design.ganci.qa import choose
 
 FAST = GanciSpec(upscale=False)
 
@@ -59,7 +59,7 @@ def test_manual_choice_is_applied_and_logged(tmp_path):
 
 
 def test_parse_size_from_names():
-    from app.design.agent import parse_size
+    from app.design.ganci.agent import parse_size
     assert parse_size("SHP-123_5x5") == (5.0, 5.0)
     assert parse_size("foto_3x8") == (3.0, 8.0)
     assert parse_size("4,5 x 6") == (4.5, 6.0)
@@ -81,14 +81,14 @@ def test_order_and_file_size_override(tmp_path):
 
 
 def test_manual_crop_removes_bottom(tmp_path):
-    from app.design.enhance import apply_crop
+    from app.design.ganci.enhance import apply_crop
     m = np.full((100, 100), 255, np.uint8)
     c = apply_crop(m, [0, 0.2, 0, 0])
     assert c[:80].min() == 255 and c[80:].max() == 0
 
 
 def test_illustration_vs_photo_detection():
-    from app.design.enhance import is_illustration
+    from app.design.ganci.enhance import is_illustration
     flat = np.full((300, 300, 3), 240, np.uint8)
     cv2.circle(flat, (150, 150), 100, (40, 40, 200), -1)
     noisy = np.random.default_rng(0).integers(0, 255, (300, 300, 3), dtype=np.uint8)

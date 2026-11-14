@@ -1,10 +1,10 @@
 """Gabung Lembar Produksi: combine all ready orders onto full acrylic sheets.
 
 Every order normally gets its own 900x600 mm sheet, which wastes acrylic when an order has
-only a few keychains. This tool takes every processed order in HASIL_GANCI whose items are
+only a few keychains. This tool takes every processed order in DESIGN/GANCI/HASIL whose items are
 all approved and not yet combined, packs all keychains together (pieces of one order stay
 next to each other, labelled ORDER-NN in the INFO layer), and writes combined sheets to
-HASIL_GANCI/_LEMBAR_GABUNGAN/<date_time>/.
+DESIGN/GANCI/HASIL/_LEMBAR_GABUNGAN/<date_time>/.
 
 Orders with items flagged for a check are included; the flags are listed in the report.
 """
@@ -14,6 +14,8 @@ import argparse
 import json
 from datetime import datetime
 from pathlib import Path
+
+from app.paths import GANCI_HASIL
 
 from .agent import item_from_dict
 from .config import SheetSpec
@@ -60,7 +62,7 @@ def combine(done_root: Path, sheet: SheetSpec | None = None, use_corel: bool = T
     target = done_root / "_LEMBAR_GABUNGAN" / f"{datetime.now():%Y%m%d_%H%M%S}"
     target.mkdir(parents=True, exist_ok=True)
 
-    from .run_ganci import proof_png
+    from .run import proof_png
     for n, placements in enumerate(sheets, 1):
         name = f"GABUNGAN_lembar{n}"
         svgs = write_sheet(placements, sheet, target, name, "GABUNGAN")
@@ -89,7 +91,7 @@ def combine(done_root: Path, sheet: SheetSpec | None = None, use_corel: bool = T
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--done", type=Path, default=Path("HASIL_GANCI"))
+    ap.add_argument("--done", type=Path, default=GANCI_HASIL)
     ap.add_argument("--ulang", action="store_true", help="ikutkan juga order yang sudah pernah digabung")
     ap.add_argument("--no-corel", action="store_true")
     a = ap.parse_args()

@@ -1,6 +1,6 @@
 import openpyxl
 
-from app.design.tuding_table import is_table_file, parse_table, write_template_xlsx
+from app.design.tuding.table import is_table_file, parse_table, write_template_xlsx
 
 
 def _xlsx(tmp_path, rows):

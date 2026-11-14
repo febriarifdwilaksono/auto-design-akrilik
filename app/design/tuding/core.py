@@ -18,10 +18,12 @@ import string
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.paths import ROOT, TUDING_TEMPLATE
+
 CDR_MM = 3
 LABEL_H_MM = 2.6   # physical height of the "0004 3mm" label under every stick
 TEXT, GROUP, CURVE, RECT = 6, 7, 3, 1
-TEMPLATE_DIR = Path(__file__).resolve().parents[2] / "TEMPLATE_TUDING"
+TEMPLATE_DIR = ROOT / TUDING_TEMPLATE
 MIN_FONT_RATIO = 0.55  # below this the name is hard to read -> flag for check
 MAX_WORDS = 2          # shop rule: names are at most 2 words
 
@@ -265,7 +267,7 @@ def _build_one(order: TudingOrder, out_dir: Path, order_id: str, sheet_w: float 
     lines: list[str] = []
     tpl = find_template(order.template)
     if not tpl:
-        return [f"TUDING GAGAL: template '{order.template}' tidak ada di folder TEMPLATE_TUDING"], []
+        return [f"TUDING GAGAL: template '{order.template}' tidak ada di folder DESIGN\\TUDING\\TEMPLATE"], []
     app = win32com.client.Dispatch("CorelDRAW.Application.26")
     src = app.OpenDocument(str(tpl.resolve()))
     outputs: list[Path] = []

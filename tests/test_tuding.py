@@ -1,4 +1,4 @@
-from app.design.tuding import find_template, parse_order
+from app.design.tuding.core import find_template, parse_order
 
 
 def test_parse_order_lines_and_errors(tmp_path):
@@ -28,5 +28,5 @@ def test_find_template_by_prefix():
 
 
 def test_max_two_words_rule():
-    from app.design.tuding import MAX_WORDS
+    from app.design.tuding.core import MAX_WORDS
     assert MAX_WORDS == 2

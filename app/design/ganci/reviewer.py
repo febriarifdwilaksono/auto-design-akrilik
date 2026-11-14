@@ -1,6 +1,6 @@
 """Side-by-side review images (original | cut-out with cut line) for manual checking.
 
-No API calls: quality is judged locally (app.design.qa) and by the designer.
+No API calls: quality is judged locally (app.design.ganci.qa) and by the designer.
 """
 from __future__ import annotations
 

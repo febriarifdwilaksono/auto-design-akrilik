@@ -20,8 +20,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .tuding import MAX_WORDS, TudingOrder, norm_thickness
-from .tuding_table import TableResult
+from .core import MAX_WORDS, TudingOrder, norm_thickness
+from .table import TableResult
 
 HEAD = {
     "invoice": r"(?:no\.?\s*)?(?:invoice|inv|pesanan|order)",
@@ -114,7 +114,7 @@ TEMPLATE_TEXT = """# TEMPLATE ORDER TUDING (tinggal copas)
 # 1. Salin blok di bawah, ganti isinya. Untuk invoice lain, salin blok lagi di bawahnya.
 # 2. 1 baris nama = 1 tuding. Format: MODEL | NAMA   (maks 2 kata)
 #    Ketebalan beda untuk 1 nama: MODEL | NAMA | 2mm
-# 3. Simpan sebagai file .txt di folder ORDER_TUDING. Baris diawali # diabaikan.
+# 3. Simpan sebagai file .txt di folder DESIGN\\TUDING\\ORDER. Baris diawali # diabaikan.
 
 INVOICE: INV-001
 TEMPLATE: RMUV19

@@ -1,6 +1,6 @@
 """Simple order table for tuding: INVOICE | TEMPLATE | MODEL | NAMA | PCS.
 
-Accepted files in ORDER_TUDING: .xlsx (first sheet), .csv, or .txt with columns separated by
+Accepted files in DESIGN\\TUDING\\ORDER: .xlsx (first sheet), .csv, or .txt with columns separated by
 tab, '|', ';' or ','. The header row is optional (columns are then taken in the order above).
 One file may contain many invoices; empty INVOICE/TEMPLATE cells repeat the value above, so an
 operator only types them once per invoice.
@@ -13,7 +13,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .tuding import MAX_WORDS, TudingOrder, norm_thickness
+from .core import MAX_WORDS, TudingOrder, norm_thickness
 
 COLS = ["invoice", "template", "model", "nama", "pcs", "ketebalan", "catatan"]
 ALIASES = {
@@ -179,7 +179,7 @@ def write_template_xlsx(path: Path, templates: list[str], examples: bool = True)
         "CATATAN = pesan desain ke printing (opsional). Ditaruh di bawah tuding, tidak ikut dicetak.",
         "MODEL = huruf model di template (A, B, C, ...).",
         f"NAMA maksimal {MAX_WORDS} kata, ditulis persis seperti pesanan.",
-        "Simpan file, lalu taruh di folder ORDER_TUDING. Agen membuat 1 hasil per invoice.",
+        "Simpan file, lalu taruh di folder DESIGN\\TUDING\\ORDER. Agen membuat 1 hasil per invoice.",
     ]:
         info.append([line])
     info.column_dimensions["A"].width = 95
@@ -199,7 +199,7 @@ def template_codes(folder: Path) -> list[str]:
 
 
 def new_order_form(inbox: Path, template_dir: Path) -> Path:
-    """Blank Excel form placed straight in ORDER_TUDING and opened. The agent waits while Excel has it open."""
+    """Blank Excel form placed straight in DESIGN\\TUDING\\ORDER and opened. The agent waits while Excel has it open."""
     from datetime import datetime
     inbox.mkdir(parents=True, exist_ok=True)
     p = inbox / f"ORDER_TUDING_{datetime.now():%Y%m%d_%H%M%S}.xlsx"
@@ -212,4 +212,5 @@ def new_order_form(inbox: Path, template_dir: Path) -> Path:
 if __name__ == "__main__":
     import sys
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
-    print(new_order_form(root / "ORDER_TUDING", root / "TEMPLATE_TUDING"))
+    from app.paths import TUDING_ORDER, TUDING_TEMPLATE
+    print(new_order_form(root / TUDING_ORDER, root / TUDING_TEMPLATE))

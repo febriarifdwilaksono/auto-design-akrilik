@@ -1,6 +1,6 @@
 """Halaman Cek Manual (lokal, tanpa internet): http://127.0.0.1:8765
 
-- Daftar order di HASIL_GANCI (dan AGEN_LAIN\\*\\HASIL_GANCI), yang perlu dicek di atas.
+- Daftar order di DESIGN\\GANCI\\HASIL (dan AGEN_LAIN\\*\\HASIL), yang perlu dicek di atas.
 - Per item: gambar perbandingan setiap metode potong; desainer klik pilihan.
 - "Terapkan" menyimpan pilihan_manual.json lalu membuat ulang SVG/CDR order itu.
 Only binds to localhost.
@@ -14,6 +14,8 @@ import urllib.parse
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from app.paths import GANCI_HASIL, GANCI_LAIN
 
 from .agent import CHOICES_FILE, run_order
 
@@ -47,7 +49,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--acc);font-weight:600}
 
 
 def order_dirs() -> list[Path]:
-    roots = [ROOT / "HASIL_GANCI"] + sorted((ROOT / "AGEN_LAIN").glob("*/HASIL_GANCI"))
+    roots = [ROOT / GANCI_HASIL] + sorted((ROOT / GANCI_LAIN).glob("*/HASIL"))
     out = []
     for r in roots:
         if r.exists():
@@ -147,17 +149,17 @@ class Handler(BaseHTTPRequestHandler):
                                     f"<td>{len(st['items'])} item</td><td>{tag}</td><td class=mute>{html.escape(str(d.parent.relative_to(ROOT)))}</td></tr>"))
         rows.sort(key=lambda r: r[0])
         body = self.stats() + ("<div class=card><table><tr><th>Order</th><th>Jumlah</th><th>Status</th><th>Folder</th></tr>"
-                + "".join(r[1] for r in rows) + "</table></div>") if rows else "<div class=card>Belum ada order di HASIL_GANCI.</div>"
+                + "".join(r[1] for r in rows) + "</table></div>") if rows else "<div class=card>Belum ada order di DESIGN\\GANCI\\HASIL.</div>"
         return page("Daftar order", body)
 
     def stats(self) -> str:
-        """Real error rate from HASIL_GANCI/_log_qa.csv.
+        """Real error rate from DESIGN/GANCI/HASIL/_log_qa.csv.
 
         Gagal lolos = item yang agen loloskan otomatis (tidak ditandai) tetapi kemudian diganti desainer.
         """
         import csv
         first, last = {}, {}
-        for log in [ROOT / "HASIL_GANCI" / "_log_qa.csv"] + list((ROOT / "AGEN_LAIN").glob("*/HASIL_GANCI/_log_qa.csv")):
+        for log in [ROOT / GANCI_HASIL / "_log_qa.csv"] + list((ROOT / GANCI_LAIN).glob("*/HASIL/_log_qa.csv")):
             if not log.exists():
                 continue
             with log.open(encoding="utf-8") as fh:

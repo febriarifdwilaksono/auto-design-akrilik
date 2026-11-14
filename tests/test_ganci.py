@@ -1,11 +1,11 @@
 import cv2
 import numpy as np
 
-from app.design.config import GanciSpec, SheetSpec
-from app.design.ganci import process_image
+from app.design.ganci.config import GanciSpec, SheetSpec
+from app.design.ganci.item import process_image
 
 FAST = GanciSpec(upscale=False)
-from app.design.layout import pack, write_sheet
+from app.design.ganci.layout import pack, write_sheet
 
 
 def _img(path, kind="circle", bg=255):

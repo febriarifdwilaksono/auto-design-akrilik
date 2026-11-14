@@ -1,10 +1,10 @@
 import cv2
 import numpy as np
 
-from app.design.agent import run_order
-from app.design.batch import MARKER, combine
-from app.design.config import GanciSpec, SheetSpec
-from app.design.layout import pack, rotated
+from app.design.ganci.agent import run_order
+from app.design.ganci.batch import MARKER, combine
+from app.design.ganci.config import GanciSpec, SheetSpec
+from app.design.ganci.layout import pack, rotated
 
 FAST = GanciSpec(upscale=False)
 
@@ -27,7 +27,7 @@ def _order(root, name, n):
 
 def test_rotated_item_stays_inside_its_box(tmp_path):
     f = _order(tmp_path, "R", 1)
-    from app.design.agent import item_from_dict
+    from app.design.ganci.agent import item_from_dict
     import json
     d = json.loads((f / "_output" / "items.json").read_text(encoding="utf-8"))
     it = item_from_dict(d["items"][0], f / "_output")
@@ -71,7 +71,7 @@ def test_flagged_items_are_still_produced_and_reported(tmp_path):
 def test_pack_keeps_order_groups_together(tmp_path):
     a = _order(tmp_path, "A", 2)
     b = _order(tmp_path, "B", 2)
-    from app.design.agent import item_from_dict
+    from app.design.ganci.agent import item_from_dict
     import json
     items = []
     for f in (a, b):

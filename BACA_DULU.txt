@@ -1,37 +1,40 @@
 CARA PAKAI AGEN AI AKRILIK  (100% jalan di laptop, tanpa biaya API)
 =====================================================================
-Ada 2 agen TERPISAH: GANCI dan TUDING. Masing-masing punya folder order & hasil sendiri.
+Buka menu: ikon 'Auto design Akrilik' di Desktop, atau 'BUKA MENU' di folder ini.
+
+AGEN DESIGN   -> folder DESIGN\   (GANCI dan TUDING, masing-masing punya ORDER & HASIL sendiri)
+AGEN KEUANGAN -> folder KEUANGAN\ (DATA = file export & bulan.json, HASIL = laporan)
 
 ---------------------------------------------------------------------
-GANCI  (menu G1 - G5)
+AGEN DESIGN > GANCI
 ---------------------------------------------------------------------
-  G1. Nyalakan Agen       (biasanya sudah nyala otomatis saat login)
-  G2. Taruh Order         -> folder ORDER_GANCI
-  G3. Lihat Hasil         -> folder HASIL_GANCI
-  G4. Cek Manual          -> halaman browser untuk memeriksa & memilih hasil potong
-  G5. Gabung Lembar       -> gabungkan semua order siap ke lembar 900x600 penuh (hemat akrilik)
+  1. Nyalakan Agen        (biasanya sudah nyala otomatis saat login)
+  2. Taruh Order          -> folder DESIGN\GANCI\ORDER
+  3. Lihat Hasil          -> folder DESIGN\GANCI\HASIL
+  Cek Manual               -> halaman browser untuk memeriksa & memilih hasil potong
+  Gabung Lembar           -> gabungkan semua order siap ke lembar 900x600 penuh (hemat akrilik)
 
   Alur:
-  a. Buat 1 folder per pembeli berisi gambar pesanan, taruh di ORDER_GANCI.
+  a. Buat 1 folder per pembeli berisi gambar pesanan, taruh di DESIGN\GANCI\ORDER.
      UKURAN: di akhir nama folder, mis.  SHP-12345_5x5   (luas maks 5x5 = 25 cm2)
      Ukuran beda dalam 1 order: subfolder  SHP-12345x8\...   atau nama file  kucing_3x8.jpg
      Prioritas: nama file > subfolder > nama folder > default 5x5.
-  b. 1-2 menit kemudian hasilnya di HASIL_GANCI\<order>\_output       <order>_lembar1.cdr  (layer CETAK / POTONG / INFO)  + proof + report.txt
+  b. 1-2 menit kemudian hasilnya di DESIGN\GANCI\HASIL\<order>\_output       <order>_lembar1.cdr  (layer CETAK / POTONG / INFO)  + proof + report.txt
      Item "PERLU CEK" BELUM masuk CDR -> buka G4, pilih/potong/ubah ukuran, klik Terapkan.
   c. Gambar blur otomatis diperbaiki (Real-ESRGAN); foto berlatar ramai selalu dicek manual.
-  d. Akhir hari: G5 -> HASIL_GANCI\_LEMBAR_GABUNGAN\<tanggal>\GABUNGAN_lembarN.cdr
+  d. Akhir hari: Gabung Lembar -> DESIGN\GANCI\HASIL\_LEMBAR_GABUNGAN\<tanggal>\GABUNGAN_lembarN.cdr
 
 ---------------------------------------------------------------------
-TUDING UV  (menu T1 - T5)
+AGEN DESIGN > TUDING UV
 ---------------------------------------------------------------------
-  T1. Nyalakan Agen       (biasanya sudah nyala otomatis saat login)
-  T2. Taruh Order         -> folder ORDER_TUDING
-  T3. Lihat Hasil         -> folder HASIL_TUDING
-  T4. Template            -> folder TEMPLATE_TUDING (template .cdr + FORMAT_ORDER_TUDING.xlsx)
-  T5. Buat Order Baru     -> membuka form Excel kosong (sudah di ORDER_TUDING)
+  1. Nyalakan Agen        (biasanya sudah nyala otomatis saat login)
+  2. Taruh Order          -> folder DESIGN\TUDING\ORDER
+  3. Lihat Hasil          -> folder DESIGN\TUDING\HASIL
+  Folder Template Corel  -> folder DESIGN\TUDING\TEMPLATE (template .cdr + FORMAT_ORDER_TUDING.xlsx)
+  Buat Order Baru        -> membuka form Excel kosong (sudah di DESIGN\TUDING\ORDER)
 
   Alur (paling mudah):
-  a. Klik T5. Excel terbuka dengan kolom:
+  a. Klik Buat Order Baru (Excel). Excel terbuka dengan kolom:
         INVOICE | TEMPLATE | MODEL | NAMA        | KETEBALAN | PCS (total) | CATATAN
         INV-001 | RMUV19   | A     | Budi        | 3mm       | 3           | warna lebih terang
                 |          | A     | Rizky       |           |             |
@@ -43,7 +46,7 @@ TUDING UV  (menu T1 - T5)
      - CATATAN = pesan desain ke printing (opsional).
      - NAMA maksimal 2 kata, ditulis persis.
   b. Simpan & TUTUP Excel. Agen memproses otomatis.
-  c. Hasil: HASIL_TUDING\INV-001\  -> 1 file CDR PER KETEBALAN (lembar akrilik berbeda):
+  c. Hasil: DESIGN\TUDING\HASIL\INV-001\  -> 1 file CDR PER KETEBALAN (lembar akrilik berbeda):
         INV-001_TUDING_3mm_2pcs.cdr   dan   INV-001_TUDING_2mm_1pcs.cdr
      Di CorelDRAW, layer INFO (TIDAK dicetak) berisi:
         - ketebalan di bawah setiap tuding
@@ -54,8 +57,12 @@ TUDING UV  (menu T1 - T5)
 ---------------------------------------------------------------------
 LAINNYA
 ---------------------------------------------------------------------
-  Z1. Tambah Agen Ganci Baru  (agen ganci tambahan, folder di AGEN_LAIN)
-  Z2. Instal atau Update
+  Tambah Agen Ganci Baru  (tombol di kartu GANCI; folder di DESIGN\GANCI\AGEN_LAIN)
+  Instal / Perbaiki       (tombol di bawah menu)
+
+AGEN KEUANGAN (kartu KEUANGAN di menu)
+  Rekap Bulanan, Laba Shopee, Potongan Marketplace, Rekap dari Spreadsheet.
+  Data masuk ke KEUANGAN\DATA, laporan keluar di KEUANGAN\HASIL.
 
 File teknis (kode, model AI, dokumen cetak biru) disembunyikan agar tidak terhapus.
 Untuk melihatnya: File Explorer > View > Show > Hidden items.

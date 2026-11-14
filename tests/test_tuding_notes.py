@@ -1,7 +1,7 @@
 import openpyxl
 
-from app.design.tuding import norm_thickness, parse_order
-from app.design.tuding_table import parse_table, write_template_xlsx
+from app.design.tuding.core import norm_thickness, parse_order
+from app.design.tuding.table import parse_table, write_template_xlsx
 
 
 def test_norm_thickness():

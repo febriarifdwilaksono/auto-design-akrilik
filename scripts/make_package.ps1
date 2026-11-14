@@ -1,19 +1,23 @@
 ﻿# Buat paket installer untuk komputer lain: dist\MarketplaceAgent_installer.zip
 # Tidak ikut: .venv, .env (API key), models (diunduh installer), order & output, cache.
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Stage = Join-Path $env:TEMP "Auto design Akrilik"
 if (Test-Path $Stage) { Remove-Item $Stage -Recurse -Force }
 New-Item -ItemType Directory $Stage | Out-Null
 
-$include = @("app", "tests", "docs", "requirements.txt", "install.ps1", "install.bat",
-             "start_design_agent.bat", "start_cek_manual.bat", "start_gabung.bat", "start_tuding_agent.bat", "start_order_tuding_baru.bat", ".env.example", "INSTALL.md", "CLAUDE.md", "tambah_agen.ps1", "tambah_agen.bat", "BACA_DULU.txt", "_rapikan.ps1", "TEMPLATE_TUDING", "start_menu.bat", "README.md")
-foreach ($i in $include) { Copy-Item (Join-Path $Root $i) $Stage -Recurse }
+$include = @("app", "tests", "docs", "scripts", "requirements.txt", "install.bat", "start_menu.bat", ".env.example",
+             "INSTALL.md", "CLAUDE.md", "AGENTS.md", "BACA_DULU.txt", "README.md")
+foreach ($i in $include) { if (Test-Path (Join-Path $Root $i)) { Copy-Item (Join-Path $Root $i) $Stage -Recurse } }
+# Tuding templates only (never orders or results)
+New-Item -ItemType Directory -Force (Join-Path $Stage "DESIGN\TUDING") | Out-Null
+Copy-Item (Join-Path $Root "DESIGN\TUDING\TEMPLATE") (Join-Path $Stage "DESIGN\TUDING\TEMPLATE") -Recurse
+Get-ChildItem (Join-Path $Stage "scripts") -Filter "agen_ganci_*.bat" | Remove-Item -Force
 Get-ChildItem $Stage -Recurse -Directory -Filter "__pycache__" | Remove-Item -Recurse -Force
-Remove-Item (Join-Path $Stage "TEMPLATE_TUDING\_cadangan") -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $Stage "DESIGN\TUDING\TEMPLATE\_cadangan") -Recurse -Force -ErrorAction SilentlyContinue
 # Customer / finance exports must never leave this computer.
 Get-ChildItem (Join-Path $Stage "docs") -Recurse -Include *.xlsx, *.xls, *.zip -ErrorAction SilentlyContinue | Remove-Item -Force
-Get-ChildItem (Join-Path $Stage "TEMPLATE_TUDING") -Filter "Backup_of_*" -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem (Join-Path $Stage "DESIGN\TUDING\TEMPLATE") -Filter "Backup_of_*" -ErrorAction SilentlyContinue | Remove-Item -Force
 
 New-Item -ItemType Directory -Force (Join-Path $Root "dist") | Out-Null
 $zip = Join-Path $Root "dist\Auto_design_Akrilik.zip"

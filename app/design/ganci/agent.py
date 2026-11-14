@@ -10,8 +10,8 @@ For every customer image:
 Then: pack -> SVG (cetak/potong/info) -> CorelDRAW .cdr -> report + review images.
 
 Usage:
-  .venv\\Scripts\\python.exe -m app.design.agent ORDER_FOLDER [--order-id ID]
-  .venv\\Scripts\\python.exe -m app.design.agent --watch ORDER_GANCI --done HASIL_GANCI
+  .venv\\Scripts\\python.exe -m app.design.ganci.agent ORDER_FOLDER [--order-id ID]
+  .venv\\Scripts\\python.exe -m app.design.ganci.agent --watch DESIGN\\GANCI\\ORDER --done DESIGN\\GANCI\\HASIL
 """
 from __future__ import annotations
 
@@ -26,9 +26,11 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from app.paths import GANCI_LAIN
+
 from .config import GanciSpec, SheetSpec
 from .enhance import cached_mask, default_order, is_plain, prepare
-from .ganci import GanciItem, list_images, process_image
+from .item import GanciItem, list_images, process_image
 from .layout import pack, write_sheet
 from .qa import QaResult, choose
 from .reviewer import composite, save_composite
@@ -158,7 +160,7 @@ def item_from_dict(d: dict, base: Path) -> GanciItem:
 
 
 def _log_qa(done_root: Path, order_id: str, decisions: list[Decision]):
-    """Append to HASIL_GANCI/_log_qa.csv so the real error rate can be measured over time."""
+    """Append to DESIGN/GANCI/HASIL/_log_qa.csv so the real error rate can be measured over time."""
     f = done_root / "_log_qa.csv"
     new = not f.exists()
     with f.open("a", newline="", encoding="utf-8") as fh:
@@ -179,7 +181,7 @@ def run_order(folder: Path, order_id: str | None = None, spec: GanciSpec | None 
     out = folder / "_output"
     images = list_images(folder)
     if not images:
-        raise SystemExit(f"Tidak ada gambar di {folder} (order tuding masuk ke ORDER_TUDING)")
+        raise SystemExit(f"Tidak ada gambar di {folder} (order tuding masuk ke DESIGN\\TUDING\\ORDER)")
     choices = {}
     if (out / CHOICES_FILE).exists():
         choices = {int(k): v for k, v in json.loads((out / CHOICES_FILE).read_text(encoding="utf-8")).items()}
@@ -251,7 +253,7 @@ def run_order(folder: Path, order_id: str | None = None, spec: GanciSpec | None 
     if marker.exists():  # re-processed order: must be combined again
         marker.unlink()
     lines.append("")
-    from .run_ganci import proof_png
+    from .run import proof_png
     for old in out.glob(f"{order_id}_*"):  # remove stale sheets from a previous run
         if old.suffix in (".svg", ".png", ".cdr") and old.is_file():
             try:
@@ -379,13 +381,13 @@ def main():
     ap.add_argument("--order-id")
     ap.add_argument("--watch", type=Path)
     ap.add_argument("--done", type=Path, help="folder hasil (default: sebelah inbox)")
-    ap.add_argument("--name", help="nama agen tambahan, mis. TokoA -> AGEN_LAIN\\TokoA\\ORDER_GANCI dan HASIL_GANCI")
+    ap.add_argument("--name", help="nama agen tambahan, mis. TokoA -> DESIGN\\GANCI\\AGEN_LAIN\\TokoA\\ORDER dan HASIL")
     ap.add_argument("--no-corel", action="store_true")
     a = ap.parse_args()
     if a.name:
-        base = Path("AGEN_LAIN") / a.name
-        (base / "ORDER_GANCI").mkdir(parents=True, exist_ok=True)
-        watch(base / "ORDER_GANCI", done=base / "HASIL_GANCI", name=f"Agen Desain {a.name}")
+        base = GANCI_LAIN / a.name
+        (base / "ORDER").mkdir(parents=True, exist_ok=True)
+        watch(base / "ORDER", done=base / "HASIL", name=f"Agen Desain {a.name}")
     elif a.watch:
         a.watch.mkdir(parents=True, exist_ok=True)
         watch(a.watch, done=a.done)

@@ -1,7 +1,7 @@
 """Process one keychain order folder end-to-end.
 
 Usage:
-    .venv\\Scripts\\python.exe -m app.design.run_ganci ORDER_FOLDER [--order-id ID] [--no-corel] [--show-corel]
+    .venv\\Scripts\\python.exe -m app.design.ganci.run ORDER_FOLDER [--order-id ID] [--no-corel] [--show-corel]
 
 Input : a folder of raw images (one file = one keychain design).
 Output: ORDER_FOLDER/_output/  -> per-item PNGs, sheet SVGs (cetak/potong/info),
@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 
 from .config import GanciSpec, SheetSpec
-from .ganci import list_images, process_image
+from .item import list_images, process_image
 from .layout import pack, write_sheet
 
 
