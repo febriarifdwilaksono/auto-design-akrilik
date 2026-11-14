@@ -76,7 +76,7 @@ try {
 }
 
 
-# 7. Susun folder: DESIGN\GANCI, DESIGN\TUDING, KEUANGAN; file teknis disembunyikan
+# 7. Susun folder: DESIGN\GANCI, DESIGN\TUDING; file teknis disembunyikan
 $auto = if ($env:AGENT_AUTOSTART) { $env:AGENT_AUTOSTART } elseif ($env:AGENT_QUIET) { "n" } else { Read-Host "Jalankan Agen GANCI dan TUDING otomatis setiap login Windows? (y/n)" }
 if ($auto -eq "y") { & "$Root\scriptsapikan.ps1" -Autostart } else { & "$Root\scriptsapikan.ps1" }
 
@@ -85,7 +85,7 @@ if ($auto -eq "y") { & "$Root\scriptsapikan.ps1" -Autostart } else { & "$Root\s
 Write-Host ""
 Write-Host "=== Selesai ===" -ForegroundColor Green
 Write-Host "Buka menu (ikon 'Auto design Akrilik' di Desktop). Folder kerja:"
-Write-Host "  DESIGN\GANCI (ORDER, HASIL)  |  DESIGN\TUDING (ORDER, HASIL, TEMPLATE)  |  KEUANGAN (DATA, HASIL)"
+Write-Host "  DESIGN\GANCI (ORDER, HASIL)  |  DESIGN\TUDING (ORDER, HASIL, TEMPLATE)"
 Write-Host "Baca BACA_DULU.txt untuk penjelasan singkat."
 Write-Host "Menu utama: ikon 'Auto design Akrilik' di Desktop." -ForegroundColor Green
 Start-Process "$Root\start_menu.bat" -WindowStyle Hidden

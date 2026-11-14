@@ -1,18 +1,13 @@
 # Auto design Akrilik
 
-Agen lokal untuk usaha akrilik, tanpa API berbayar. Ada dua agen.
-
-**Agen Design** (`app/design`, folder `DESIGN\`):
+Agen design lokal untuk usaha akrilik, tanpa API berbayar (`app/design`, folder `DESIGN\`):
 - **GANCI**: foto jadi HD, background dihapus, garis potong dan lubang otomatis, hasil **1 file CorelDRAW per invoice**.
 - **TUDING**: nama otomatis dari template CorelDRAW (RMUV10, RMUV19), label `0004 3mm`, dan semua order jadi 1 file gabungan.
-
-**Agen Keuangan** (`app/finance`, folder `KEUANGAN\`): rekap laba per toko dari export marketplace + master HPP.
 
 Folder kerja:
 ```
 DESIGN\GANCI\   ORDER, HASIL, AGEN_LAIN
 DESIGN\TUDING\  ORDER, HASIL, TEMPLATE
-KEUANGAN\       DATA, HASIL
 ```
 
 ## Instal (3 langkah)
@@ -27,7 +22,7 @@ Syarat: Windows 10/11, internet saat instal, dan **CorelDRAW** terpasang.
 
 ## Pakai sehari-hari
 
-Buka ikon **Auto design Akrilik** di Desktop (atau **BUKA MENU** di folder utama). Bagian **AGEN DESIGN**:
+Buka ikon **Auto design Akrilik** di Desktop (atau **BUKA MENU** di folder utama).:
 
 | | GANCI | TUDING |
 |---|---|---|
@@ -45,7 +40,7 @@ DESIGN\GANCI\ORDER\
 
 ## Update
 
-Klik **Cek Update** di menu, lalu download ZIP terbaru dan ekstrak **menimpa** folder lama. Setelah itu klik **Instal / Perbaiki**. Order, hasil, dan template tidak terhapus. Folder versi lama (`ORDER_GANCI`, `HASIL_TUDING`, `DATA_KEUANGAN`, dst.) otomatis dipindah ke `DESIGN\` dan `KEUANGAN\`. Matikan agen dulu sebelum Instal / Perbaiki.
+Klik **Cek Update** di menu, lalu download ZIP terbaru dan ekstrak **menimpa** folder lama. Setelah itu klik **Instal / Perbaiki**. Order, hasil, dan template tidak terhapus. Folder versi lama (`ORDER_GANCI`, `HASIL_TUDING`, `TEMPLATE_TUDING`) otomatis dipindah ke `DESIGN\`. Matikan agen dulu sebelum Instal / Perbaiki.
 
 ## Menambah kolaborator
 

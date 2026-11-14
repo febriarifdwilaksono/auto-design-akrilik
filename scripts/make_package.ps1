@@ -9,6 +9,14 @@ New-Item -ItemType Directory $Stage | Out-Null
 $include = @("app", "tests", "docs", "scripts", "requirements.txt", "install.bat", "start_menu.bat", ".env.example",
              "INSTALL.md", "CLAUDE.md", "AGENTS.md", "BACA_DULU.txt", "README.md")
 foreach ($i in $include) { if (Test-Path (Join-Path $Root $i)) { Copy-Item (Join-Path $Root $i) $Stage -Recurse } }
+# Design agent only: finance module is not shipped yet
+Remove-Item (Join-Path $Stage "app\finance") -Recurse -Force -ErrorAction SilentlyContinue
+Get-ChildItem (Join-Path $Stage "tests") -Filter "test_finance_*" | Remove-Item -Force
+Get-ChildItem (Join-Path $Stage "scripts") -Filter "keuangan_*" | Remove-Item -Force
+# Design agent only: finance module is not shipped yet
+Remove-Item (Join-Path $Stage "app\finance") -Recurse -Force -ErrorAction SilentlyContinue
+Get-ChildItem (Join-Path $Stage "tests") -Filter "test_finance_*" | Remove-Item -Force
+Get-ChildItem (Join-Path $Stage "scripts") -Filter "keuangan_*" | Remove-Item -Force
 # Tuding templates only (never orders or results)
 New-Item -ItemType Directory -Force (Join-Path $Stage "DESIGN\TUDING") | Out-Null
 Copy-Item (Join-Path $Root "DESIGN\TUDING\TEMPLATE") (Join-Path $Stage "DESIGN\TUDING\TEMPLATE") -Recurse

@@ -1,4 +1,4 @@
-"""Auto design Akrilik - one simple window: DESIGN (ganci, tuding) and KEUANGAN.
+"""Auto design Akrilik - one simple window for the design agent (ganci, tuding).
 
 Run: .venv\\Scripts\\pythonw.exe -m app.menu
 """
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO_RELEASES = "https://github.com/febriarifdwilaksono/auto-design-akrilik/releases/latest"
 
 BG, CARD, TEXT, MUTED = "#f4f5f7", "#ffffff", "#1f2329", "#6b7280"
-GANCI, TUDING, KEUANGAN, GREEN, RED = "#2563eb", "#7c3aed", "#0d9488", "#16a34a", "#dc2626"
+GANCI, TUDING, GREEN, RED = "#2563eb", "#7c3aed", "#16a34a", "#dc2626"
 
 
 def agent_running(done_dir) -> bool:
@@ -76,7 +76,7 @@ class Menu(tk.Tk):
         top = tk.Frame(self, bg=BG)
         top.pack(padx=16, pady=4)
         design = tk.Frame(top, bg=BG)
-        design.pack(side="left", anchor="n", padx=(0, 12))
+        design.pack(side="left", anchor="n")
         self._section(design, "AGEN DESIGN")
         row = tk.Frame(design, bg=BG)
         row.pack()
@@ -95,19 +95,6 @@ class Menu(tk.Tk):
             ("Contoh Format Excel", lambda: open_path(P.TUDING_TEMPLATE / "CONTOH_ORDER_TUDING.xlsx")),
             ("Folder Template Corel", lambda: open_path(P.TUDING_TEMPLATE)),
         ]).pack(side="left", padx=8, anchor="n")
-        finance = tk.Frame(top, bg=BG)
-        finance.pack(side="left", anchor="n")
-        self._section(finance, "AGEN KEUANGAN")
-        row = tk.Frame(finance, bg=BG)
-        row.pack()
-        self._card(row, "KEUANGAN", KEUANGAN, None, None, [
-            ("Rekap Bulanan Semua Toko", lambda: run_bat("keuangan_bulanan.bat")),
-            ("Laba Shopee (export Pesanan Saya)", lambda: run_bat("keuangan_shopee.bat")),
-            ("Potongan Marketplace (EasyBoss)", lambda: run_bat("keuangan_potongan.bat")),
-            ("Rekap dari Spreadsheet", lambda: run_bat("keuangan_rekap.bat")),
-            ("Folder Data", lambda: open_path(P.KEUANGAN_DATA)),
-            ("Folder Hasil", lambda: open_path(P.KEUANGAN_HASIL)),
-        ]).pack(side="left", padx=8, anchor="n")
         foot = tk.Frame(self, bg=BG)
         foot.pack(fill="x", padx=24, pady=(10, 16))
         for txt, cmd in (("Panduan", lambda: open_path("BACA_DULU.txt")),
@@ -123,13 +110,6 @@ class Menu(tk.Tk):
     def _card(self, parent, title, color, done_dir, bat, buttons):
         f = tk.Frame(parent, bg=CARD, highlightbackground="#e5e7eb", highlightthickness=1)
         tk.Label(f, text=title, font=("Segoe UI", 16, "bold"), bg=CARD, fg=color).pack(pady=(12, 2))
-        if bat is None:  # no background agent (finance tools run on demand)
-            tk.Frame(f, bg=CARD, height=4).pack()
-            for txt, cmd in buttons:
-                tk.Button(f, text=txt, command=cmd, font=("Segoe UI", 11), bg="#f3f4f6", fg=TEXT, relief="flat",
-                          activebackground="#e5e7eb", width=30, pady=6, cursor="hand2").pack(padx=16, pady=3)
-            tk.Frame(f, bg=CARD, height=10).pack()
-            return f
         st = tk.Label(f, font=("Segoe UI", 10, "bold"), bg=CARD)
         st.pack()
         self.status[done_dir] = st

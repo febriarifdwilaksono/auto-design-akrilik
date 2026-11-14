@@ -3,7 +3,6 @@ CARA PAKAI AGEN AI AKRILIK  (100% jalan di laptop, tanpa biaya API)
 Buka menu: ikon 'Auto design Akrilik' di Desktop, atau 'BUKA MENU' di folder ini.
 
 AGEN DESIGN   -> folder DESIGN\   (GANCI dan TUDING, masing-masing punya ORDER & HASIL sendiri)
-AGEN KEUANGAN -> folder KEUANGAN\ (DATA = file export & bulan.json, HASIL = laporan)
 
 ---------------------------------------------------------------------
 AGEN DESIGN > GANCI
@@ -59,10 +58,6 @@ LAINNYA
 ---------------------------------------------------------------------
   Tambah Agen Ganci Baru  (tombol di kartu GANCI; folder di DESIGN\GANCI\AGEN_LAIN)
   Instal / Perbaiki       (tombol di bawah menu)
-
-AGEN KEUANGAN (kartu KEUANGAN di menu)
-  Rekap Bulanan, Laba Shopee, Potongan Marketplace, Rekap dari Spreadsheet.
-  Data masuk ke KEUANGAN\DATA, laporan keluar di KEUANGAN\HASIL.
 
 File teknis (kode, model AI, dokumen cetak biru) disembunyikan agar tidak terhapus.
 Untuk melihatnya: File Explorer > View > Show > Hidden items.

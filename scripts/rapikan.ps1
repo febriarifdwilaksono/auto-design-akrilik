@@ -1,5 +1,5 @@
-﻿# Rapikan folder: DESIGN\GANCI, DESIGN\TUDING, KEUANGAN + 1 shortcut menu. File teknis disembunyikan.
-# Juga memindahkan folder dari versi lama (ORDER_GANCI, HASIL_TUDING, DATA_KEUANGAN, ...).
+﻿# Rapikan folder: DESIGN\GANCI, DESIGN\TUDING + 1 shortcut menu. File teknis disembunyikan.
+# Juga memindahkan folder dari versi lama (ORDER_GANCI, HASIL_TUDING, TEMPLATE_TUDING, ...).
 # Dipanggil oleh install.ps1; aman dijalankan ulang.
 param([switch]$Autostart)
 $ErrorActionPreference = "Stop"
@@ -34,7 +34,7 @@ foreach ($d in $old) {
 }
 
 # 1. Folder kerja + migrasi nama lama
-$G = "$Root\DESIGN\GANCI"; $T = "$Root\DESIGN\TUDING"; $K = "$Root\KEUANGAN"
+$G = "$Root\DESIGN\GANCI"; $T = "$Root\DESIGN\TUDING"
 Merge-Dir "$Root\orders\inbox" "$G\ORDER"
 Merge-Dir "$Root\orders\done" "$G\HASIL"
 if (Test-Path "$Root\orders") { Remove-Item "$Root\orders" -Recurse -Force -ErrorAction SilentlyContinue }
@@ -45,8 +45,6 @@ Merge-Dir "$Root\HASIL_GANCI" "$G\HASIL"
 Merge-Dir "$Root\ORDER_TUDING" "$T\ORDER"
 Merge-Dir "$Root\HASIL_TUDING" "$T\HASIL"
 Merge-Dir "$Root\TEMPLATE_TUDING" "$T\TEMPLATE"
-Merge-Dir "$Root\DATA_KEUANGAN" "$K\DATA"
-Merge-Dir "$Root\HASIL_KEUANGAN" "$K\HASIL"
 Get-ChildItem "$Root\AGEN_LAIN" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
     $n = "$G\AGEN_LAIN\$($_.Name)"
     Merge-Dir "$($_.FullName)\ORDER_MASUK" "$n\ORDER"
@@ -57,7 +55,7 @@ Get-ChildItem "$Root\AGEN_LAIN" -Directory -ErrorAction SilentlyContinue | ForEa
     Merge-Dir $_.FullName $n
 }
 if (Test-Path "$Root\AGEN_LAIN") { Remove-Item "$Root\AGEN_LAIN" -Recurse -Force -ErrorAction SilentlyContinue }
-New-Item -ItemType Directory -Force "$G\ORDER", "$G\HASIL", "$T\ORDER", "$T\HASIL", "$T\TEMPLATE", "$K\DATA", "$K\HASIL" | Out-Null
+New-Item -ItemType Directory -Force "$G\ORDER", "$G\HASIL", "$T\ORDER", "$T\HASIL", "$T\TEMPLATE" | Out-Null
 
 # 2. Buang file versi lama (launcher di folder utama dan modul lama app\design\*.py)
 $obsolete = @("start_design_agent.bat", "start_tuding_agent.bat", "start_cek_manual.bat", "start_gabung.bat",
@@ -113,4 +111,4 @@ foreach ($h in $hide) {
     $p = Join-Path $Root $h
     if (Test-Path $p) { (Get-Item $p -Force).Attributes = (Get-Item $p -Force).Attributes -bor [IO.FileAttributes]::Hidden }
 }
-Write-Host "Folder dirapikan: DESIGN\GANCI, DESIGN\TUDING, KEUANGAN."
+Write-Host "Folder dirapikan: DESIGN\GANCI, DESIGN\TUDING."
