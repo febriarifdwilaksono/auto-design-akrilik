@@ -1,7 +1,7 @@
 """Build a CorelDRAW (.cdr) file from the sheet SVGs via COM automation.
 
 Layers: CETAK (UV print), POTONG (laser cut, hairline red), INFO (numbers, not printed).
-Requires CorelDRAW installed (detected: CorelDRAW.Application.26) and pywin32.
+Requires CorelDRAW installed (version 27 or 26, see app/design/corel_app.py) and pywin32.
 """
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ CDR_MILLIMETER = 3  # cdrUnit.cdrMillimeter
 
 
 def build_cdr(svgs: dict[str, Path], width_mm: float, height_mm: float, margin_mm: float, out_cdr: Path, visible: bool = False) -> Path:
-    import win32com.client  # Windows only
+    from ..corel_app import corel_app
 
-    app = win32com.client.Dispatch("CorelDRAW.Application.26")
+    app = corel_app()
     app.Visible = visible
     doc = app.CreateDocument()
     try:

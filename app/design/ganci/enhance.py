@@ -1,9 +1,11 @@
 """Image enhancement before layout: HD upscale + detail, then AI background removal.
 
-- Upscale: OpenCV dnn_superres (EDSR x4, falls back to FSRCNN x4) only when the
-  source is too small for ~300 dpi at the final print size.
-- Detail: light denoise + unsharp mask.
-- Background: rembg (isnet-general-use model, downloaded on first use).
+- Upscale: Real-ESRGAN x4 on the GPU (DirectML) for small or blurry pictures, restored up to
+  4K (HD_LONG_PX) and later downsampled to 300 dpi, which hides AI artefacts. Falls back to
+  OpenCV dnn_superres (EDSR/FSRCNN) when Real-ESRGAN is unavailable.
+- Detail: light denoise + unsharp mask (non-AI path only).
+- Background: rembg models (BiRefNet in float16 on the GPU), mask computed at ~1280 px and
+  refined at full resolution with a guided filter so the edge follows the real outline.
 """
 from __future__ import annotations
 
@@ -27,6 +29,8 @@ def _sr(model: str):
 
 
 HD_MODE = "kualitas"  # "kualitas" = EDSR (lambat, tajam) | "cepat" = FSRCNN (instan)
+HD_LONG_PX = 3840     # small/blurry pictures are restored up to 4K (long side), then printed at 300 dpi
+HD_MAX_PX = 4096      # never keep more than this (memory)
 
 
 def is_illustration(bgr: np.ndarray) -> bool:
@@ -56,6 +60,15 @@ def upscale_if_needed(img: np.ndarray, target_long_px: int, warnings: list[str])
     if max(h, w) >= target_long_px:
         return img
     out = _resr(img, warnings, f"gambar kecil ({w}x{h}px)")
+    if out is not None:
+        if max(out.shape[:2]) < HD_LONG_PX:
+            # second pass only as big as needed for 4K (x4 of 960 px), not x4 of the whole first result
+            f = HD_LONG_PX / 4 / max(out.shape[:2])
+            if f < 1:
+                out = cv2.resize(out, (round(out.shape[1] * f), round(out.shape[0] * f)), interpolation=cv2.INTER_AREA)
+            more = _resr(out, warnings, "lanjut ke 4K")
+            out = out if more is None else more
+        return _cap(out)
     if out is None:
         need = target_long_px / max(h, w)
         model = "FSRCNN_x4" if HD_MODE == "cepat" or max(h, w) > 1400 else ("EDSR_x2" if need <= 2 else "EDSR_x4")
@@ -109,6 +122,7 @@ def enhance_max(bgr: np.ndarray, target_long_px: int, warnings: list[str]) -> np
         side = min(side, 320)
     f = side / max(h, w)
     work = cv2.resize(bgr, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA) if f < 1 else bgr
+    goal = max(target_long_px, HD_LONG_PX)
     for _ in range(2):
         up = _resr(work, warnings, "gambar blur")
         if up is None:
@@ -118,10 +132,17 @@ def enhance_max(bgr: np.ndarray, target_long_px: int, warnings: list[str]) -> np
             except Exception:
                 up = cv2.resize(work, None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
         work = up
-        if max(work.shape[:2]) >= target_long_px:
+        if max(work.shape[:2]) >= goal:
             break
-    warnings.append(f"enhance maksimal: ketajaman {before:.0f} -> {blur_score(work):.0f}")
+    work = _cap(work)
+    warnings.append(f"enhance maksimal: ketajaman {before:.0f} -> {blur_score(work):.0f} ({max(work.shape[:2])}px)")
     return work
+
+
+def _cap(img: np.ndarray) -> np.ndarray:
+    h, w = img.shape[:2]
+    f = HD_MAX_PX / max(h, w)
+    return cv2.resize(img, (round(w * f), round(h * f)), interpolation=cv2.INTER_AREA) if f < 1 else img
 
 def _rembg_session():
     from rembg import new_session
@@ -193,9 +214,76 @@ STRATEGIES = ("color", "human", "birefnet", "birefnet_lite", "ai_anime", "ai_gen
 MODEL_OF = {"ai_general": "isnet-general-use", "ai_anime": "isnet-anime",
             "birefnet": "birefnet-general", "birefnet_lite": "birefnet-general-lite",
             "birefnet_portrait": "birefnet-portrait", "human_seg": "u2net_human_seg"}
-GPU_OK = {"isnet-general-use", "isnet-anime", "u2net_human_seg"}  # BiRefNet does not fit integrated-GPU memory -> CPU
+GPU_OK = {"isnet-general-use", "isnet-anime", "u2net_human_seg"}
+# BiRefNet float32 does not fit integrated-GPU memory. Its float16 copy fits (AMD 880M: ~3 s vs ~9 s CPU),
+# but one fused kernel can exceed the Windows 2 s GPU timeout (TDR); the GPU is then lost for the whole
+# process and Real-ESRGAN drops to the CPU too. So BiRefNet stays on the CPU unless a model is listed here.
+GPU_FP16: set[str] = set()
 _PREP_CACHE: dict = {}
 _MASK_CACHE: dict = {}
+
+
+def _fp16_class(model: str):
+    """rembg session class whose model file is a float16 copy (converted once, cached next to it)."""
+    import os
+    from rembg.sessions import sessions_class
+    base = next(c for c in sessions_class if c.name() == model)
+
+    @classmethod
+    def download_models(cls, *args, **kwargs):
+        src = base.download_models(*args, **kwargs)
+        dst = os.path.join(os.path.dirname(src), f"{model}-fp16.onnx")
+        if not os.path.exists(dst):
+            import onnx
+            from onnxconverter_common import float16
+            onnx.save(float16.convert_float_to_float16(onnx.load(src), keep_io_types=True), dst + ".tmp")
+            os.replace(dst + ".tmp", dst)
+        return dst
+
+    return type(base.__name__ + "FP16", (base,), {"download_models": download_models})
+
+
+@lru_cache(maxsize=4)
+def _gpu_fp16_session(model: str):
+    import onnxruntime as ort
+    if "DmlExecutionProvider" not in ort.get_available_providers():
+        return None
+    try:
+        return _fp16_class(model)(model, ort.SessionOptions(), providers=["DmlExecutionProvider"])
+    except Exception:
+        return None
+
+
+def _run_mask(model: str, small: np.ndarray) -> np.ndarray:
+    """Mask from a rembg model: GPU float16 first for BiRefNet, CPU if the GPU fails (out of memory)."""
+    from rembg import remove
+
+    def go(sess):
+        return np.array(remove(Image.fromarray(small), session=sess, only_mask=True, post_process_mask=True))
+    if model in GPU_FP16:
+        sess = _gpu_fp16_session(model)
+        if sess is not None:
+            try:
+                return go(sess)
+            except Exception:
+                _gpu_fp16_session.cache_clear()
+                GPU_FP16.discard(model)  # stay on CPU for this model until restart
+    return go(_session(model))
+
+
+def refine_edge(mask: np.ndarray, rgb: np.ndarray) -> np.ndarray:
+    """Snap a mask upscaled from ~1280 px onto the real outline of the full-size picture.
+
+    Guided filter: the mask edge follows colour edges of the image, so no background halo stays
+    outside the object and no object part is shaved off. Output is 0/255 (cut line)."""
+    h, w = rgb.shape[:2]
+    soft = cv2.resize(mask, (w, h), interpolation=cv2.INTER_LINEAR) if mask.shape[:2] != (h, w) else mask
+    r = max(2, int(max(h, w) / 600))
+    try:
+        g = cv2.ximgproc.guidedFilter(np.ascontiguousarray(rgb), soft, r, (0.02 * 255) ** 2)
+    except Exception:
+        g = soft
+    return (g > 127).astype(np.uint8) * 255
 
 
 @lru_cache(maxsize=4)  # each BiRefNet session needs several GB while running
@@ -255,18 +343,16 @@ def make_mask(rgba: np.ndarray, strategy: str, _parts: dict | None = None) -> np
         m = plain_background_mask(rgb, )
         return None if m is None else fill_holes(m)
     if strategy in MODEL_OF:
-        from rembg import remove
-        # Models work at ~1024 px internally: run on a small copy, scale the mask back (much faster).
+        # Models work at ~1024 px internally: run on a small copy, refine the mask at full size.
         h, w = rgb.shape[:2]
         f = min(1.0, 1280 / max(h, w))
         small = cv2.resize(rgb, (int(w * f), int(h * f)), interpolation=cv2.INTER_AREA) if f < 1 else rgb
-        a = np.array(remove(Image.fromarray(small), session=_session(MODEL_OF[strategy]),
-                            only_mask=True, post_process_mask=True))
+        a = _run_mask(MODEL_OF[strategy], small)
         if a.ndim == 3:
             a = a[..., 0]
         a = fill_holes((a > 127).astype(np.uint8) * 255, keep_frac=0.002)
         if f < 1:
-            a = (cv2.resize(a, (w, h), interpolation=cv2.INTER_LINEAR) > 127).astype(np.uint8) * 255
+            a = fill_holes(refine_edge(a, rgb), keep_frac=0.002)
         return a
     if strategy == "human":
         # Person photos: BiRefNet-portrait detail, limited to where the human-only model sees a person.

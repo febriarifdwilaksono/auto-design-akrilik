@@ -263,12 +263,13 @@ def _build_one(order: TudingOrder, out_dir: Path, order_id: str, sheet_w: float 
                margin: float = 10, gap: float = 4) -> tuple[list[str], list[Path]]:
     """Build ONE CDR for lines that share one thickness. Returns (report lines, output files)."""
     import win32com.client
+    from ..corel_app import corel_app
 
     lines: list[str] = []
     tpl = find_template(order.template)
     if not tpl:
         return [f"TUDING GAGAL: template '{order.template}' tidak ada di folder DESIGN\\TUDING\\TEMPLATE"], []
-    app = win32com.client.Dispatch("CorelDRAW.Application.26")
+    app = corel_app()
     src = app.OpenDocument(str(tpl.resolve()))
     outputs: list[Path] = []
     try:
@@ -499,7 +500,8 @@ def combine(cdrs: list[Path], out: Path, width: float = 900, margin: float = 10,
     (its sticks + labels); blocks are packed left-to-right in rows, one row group per thickness
     (file name contains _2mm_/_3mm_). Labels stay on the non-printing INFO layer."""
     import win32com.client
-    app = win32com.client.Dispatch("CorelDRAW.Application.26")
+    from ..corel_app import corel_app
+    app = corel_app()
     doc = app.CreateDocument()
     try:
         doc.Unit = CDR_MM

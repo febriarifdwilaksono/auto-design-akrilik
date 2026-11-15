@@ -18,7 +18,9 @@ DESIGN\TUDING\  ORDER, HASIL, TEMPLATE
 
 Setelah selesai, menu utama terbuka sendiri, dan ikon **Auto design Akrilik** muncul di Desktop.
 
-Syarat: Windows 10/11, internet saat instal, dan **CorelDRAW** terpasang.
+Syarat: Windows 10/11, RAM 16 GB, internet saat instal, dan **CorelDRAW** v26/v27 terpasang. VGA DirectX 12 (AMD/Intel/NVIDIA) membuat penjernih gambar sekitar 8x lebih cepat.
+
+**Tutorial lengkap** (persiapan, daftar alat & link unduhan, update, dan solusi masalah): **[INSTALL.md](INSTALL.md)**.
 
 ## Pakai sehari-hari
 
